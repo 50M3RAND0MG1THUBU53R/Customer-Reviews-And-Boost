@@ -1,0 +1,832 @@
+{
+  "name": "Customer Review Collection and Boost",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "completed-job",
+        "options": {}
+      },
+      "id": "f4dd07a3-d88c-4787-9f08-41feb893c86a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -976,
+        -880
+      ],
+      "webhookId": "84e8e3b7-e77b-46df-96b4-3c43e6a520dc"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc",
+          "mode": "list",
+          "cachedResultName": "Review Tracker Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "customer_email",
+              "lookupValue": "={{ $json.body.customer_email }}"
+            }
+          ]
+        },
+        "combineFilters": "=AND",
+        "options": {}
+      },
+      "id": "544f3d08-0227-4b78-8bfc-e8726892bb90",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -768,
+        -880
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QApGF3j7DVDzb9tx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "99a974e5-31ad-4733-87e9-fda86c9d586c",
+              "leftValue": "={{ $json.review_requested }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a49e9023-ced3-41a0-9b23-cfef437c5da9",
+              "leftValue": "={{ $json.review_submitted }}",
+              "rightValue": "TRUE",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "75502a27-edc2-499f-b735-88b8aad727e2",
+      "name": "Is already asked or reviewed ",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -544,
+        -880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc",
+          "mode": "list",
+          "cachedResultName": "Review Tracker Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_email": "={{ $('Webhook').item.json.body.customer_email }}",
+            "customer_name": "={{ $('Webhook').item.json.body.customer_name }}",
+            "job_date ": "={{ $now.format('yyyy-MM-dd') }}",
+            "review_requested": "=review_requested: TRUE",
+            "review_submitted": "=review_submitted: FALSE"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "job_date ",
+              "displayName": "job_date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_requested",
+              "displayName": "review_requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_submitted",
+              "displayName": "review_submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "00f3d976-ac36-4dae-803e-2dcf2f028eb3",
+      "name": "Record New Review Request",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -272,
+        -864
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QApGF3j7DVDzb9tx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.customer_email }}",
+        "subject": "Thank you for visiting! How was your experience?",
+        "message": "=<p>Hi {{ $('Webhook').item.json.body.customer_name }},</p>\n<p>Thank you for choosing us recently! We'd love to get your feedback to ensure we're delivering the best service possible.</p>\n<p>How would you rate your experience today?</p>\n<p>\n  <a href=\"https://chicagostchs.app.n8n.cloud/webhook-test/rating?rating=5&email={{ $('Webhook').item.json.body.customer_email }}\" style=\"padding:10px 15px; background:#4CAF50; color:white; text-decoration:none; border-radius:5px; margin-right:5px;\">⭐⭐⭐⭐⭐ (5/5 Excellent)</a>\n  <br/><br/>\n  <a href=\"https://chicagostchs.app.n8n.cloud/webhook-test/rating?rating=2&email={{ $('Webhook').item.json.body.customer_email }}\" style=\"padding:10px 15px; background:#ff9800; color:white; text-decoration:none; border-radius:5px;\">⭐ - ⭐⭐⭐ (1-3 Needs Improvement)</a>\n</p>",
+        "options": {}
+      },
+      "id": "94ef21e7-9036-4380-9cd3-7d7e885a5f9b",
+      "name": "Send Initial Thank-You & Review Link",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        -864
+      ],
+      "webhookId": "00d9af6d-8a3c-4bf0-ad90-8e4cd80c81e6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v65tqjAtz7eH0OOW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "02c9419b-6e0b-4cfa-b058-0f7de47d539f",
+      "name": "Wait 3 Days",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -944,
+        -624
+      ],
+      "webhookId": "25770692-e36e-41a2-b37f-741d2d0600ee"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc",
+          "mode": "list",
+          "cachedResultName": "Review Tracker Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "customer_email",
+              "lookupValue": "={{ $('Webhook').item.json.body.customer_email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2e78b606-f58b-4e5e-823b-d86fc318ec7b",
+      "name": "Re-check Review Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -736,
+        -624
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QApGF3j7DVDzb9tx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9a3f4417-f01c-4aa5-8b04-51be6bc4d84b",
+              "leftValue": "={{ $json.review_submitted }}",
+              "rightValue": "TRUE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ad35a616-b12f-43e3-a2e4-2caf673877da",
+      "name": "Has Reviewed Yet",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -544,
+        -624
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.customer_email }}",
+        "subject": "Quick follow-up: How was your visit?",
+        "message": "=<p>Hi {{ $('Webhook').item.json.body.customer_name }},</p> <p>Thank you for choosing us recently! We'd love to get your feedback to ensure we're delivering the best service possible.</p> <p>How would you rate your experience today?</p> <p>   <a href=\"https://chicagostchs.app.n8n.cloud/webhook-test/rating?rating=5&email={{ $('Webhook').item.json.body.customer_email }}\" style=\"padding:10px 15px; background:#4CAF50; color:white; text-decoration:none; border-radius:5px; margin-right:5px;\">⭐⭐⭐⭐⭐ (5/5 Excellent)</a>   <br/><br/>   <a href=\"https://chicagostchs.app.n8n.cloud/webhook-test/rating?rating=2&email={{ $('Webhook').item.json.body.customer_email }}\" style=\"padding:10px 15px; background:#ff9800; color:white; text-decoration:none; border-radius:5px;\">⭐ - ⭐⭐⭐ (1-3 Needs Improvement)</a> </p>",
+        "options": {}
+      },
+      "id": "edc70741-9779-475a-922e-068e842e4047",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -272,
+        -608
+      ],
+      "webhookId": "26b568a2-21f7-41cf-a9be-c1be375a6913",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v65tqjAtz7eH0OOW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "rating",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0dfa759c-33b7-43ba-b748-048f59c11aa5",
+      "name": "Rating Clicked Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -816
+      ],
+      "webhookId": "af3b5fba-8725-4746-8eea-459fd7e858ce"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b54c11fb-99a2-4eef-918a-dfcb896f0d0a",
+              "leftValue": "={{ Number($json.query.rating) }}",
+              "rightValue": 4,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "de1d4e45-b9f4-4635-9553-2bf66f9eae73",
+      "name": "Is 4 or 5 stars?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        256,
+        -576
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc",
+          "mode": "list",
+          "cachedResultName": "Review Tracker Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_email": "={{ $('Rating Clicked Webhook').item.json.query.email }}",
+            "review_submitted": "TRUE"
+          },
+          "matchingColumns": [
+            "customer_email"
+          ],
+          "schema": [
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_date ",
+              "displayName": "job_date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_requested",
+              "displayName": "review_requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_submitted",
+              "displayName": "review_submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "cc7edbb9-5505-4c6c-b368-2526e3886246",
+      "name": "Update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        -592
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QApGF3j7DVDzb9tx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "paste_your_review_link_here.com",
+        "options": {}
+      },
+      "id": "5c95a65d-004c-45b2-ae03-69fbb2e19a5d",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "We're sorry to hear that your experience wasn't 5-stars.\n\nPlease tell us how we can make things right by replying to this message or contacting our manager directly.",
+        "options": {}
+      },
+      "id": "346b9fb9-8ef4-4658-924f-6c6dde7dd7b8",
+      "name": "Respond to Webhook1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "adegokeoluwaseyi904@gmail.com",
+        "subject": "⚠️ URGENT: Low Rating Alert from Customer",
+        "emailType": "text",
+        "message": "=Attention Manager,  A customer just left a low rating (1-3 stars).  Customer Email: {{ $('Rating Clicked Webhook').item.json.query.email }} Rating Submitted: {{ $('Rating Clicked Webhook').item.json.query.rating }} / 5  Please reach out to this customer immediately to resolve the issue privately before they post publicly!",
+        "options": {}
+      },
+      "id": "06a53e4a-a360-460f-a4bb-be7bb9500fc6",
+      "name": "Send Urgent Manager Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -176
+      ],
+      "webhookId": "a4eaaee5-39d0-4e93-90aa-2fc91d8e8fa7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v65tqjAtz7eH0OOW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months"
+            }
+          ]
+        }
+      },
+      "id": "9d88c0ff-edee-4b03-a8fa-97dc840fdfa7",
+      "name": "Monthly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -944,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc",
+          "mode": "list",
+          "cachedResultName": "Review Tracker Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thKfz0NBtQ9_zgdXuXQbJXbmZdv9DQAkd5qapnwKRRc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "388c41e2-f389-4f7e-8225-d709699d4781",
+      "name": "Fetch All Montly Reviews",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -736,
+        -240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QApGF3j7DVDzb9tx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet totalRequests = items.length;\nlet totalSubmitted = items.filter(i => i.json.review_submitted === true || i.json.review_submitted === \"TRUE\").length;\nlet conversionRate = totalRequests > 0 ? ((totalSubmitted / totalRequests) * 100).toFixed(1) : 0;\n\nreturn [{\n    json: {\n        total_requests: totalRequests,\n        total_submitted: totalSubmitted,\n        conversion_rate: conversionRate + \"%\"\n    }\n}];"
+      },
+      "id": "93386301-ef30-400e-9161-13ca320952ef",
+      "name": "Calculate Monthly Trends",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "adegokeoluwaseyi904@gmail.com",
+        "subject": "Monthly Reputation & Review Report",
+        "message": "=<h2>Monthly Reputation Summary</h2> <p>Here is how your automated review booster performed this month:</p> <ul>   <li><strong>Total Review Requests Sent:</strong> {{ $json.total_requests }}</li>   <li><strong>Total Reviews Submitted:</strong> {{ $json.total_submitted }}</li>   <li><strong>Review Conversion Rate:</strong> {{ $json.conversion_rate }}</li> </ul> <p>Keep up the great work keeping your local ratings high!</p>",
+        "options": {}
+      },
+      "id": "0cb10b33-dd38-4236-9daa-e76adf8ee5b9",
+      "name": "Send Monthly Executive Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -272,
+        -240
+      ],
+      "webhookId": "6bf408b4-200b-41e2-8a1f-e14151c3edb0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v65tqjAtz7eH0OOW",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Is already asked or reviewed ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is already asked or reviewed ": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Record New Review Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record New Review Request": {
+      "main": [
+        [
+          {
+            "node": "Send Initial Thank-You & Review Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Initial Thank-You & Review Link": {
+      "main": [
+        [
+          {
+            "node": "Wait 3 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 3 Days": {
+      "main": [
+        [
+          {
+            "node": "Re-check Review Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-check Review Status": {
+      "main": [
+        [
+          {
+            "node": "Has Reviewed Yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Reviewed Yet": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rating Clicked Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is 4 or 5 stars?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is 4 or 5 stars?": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Send Urgent Manager Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monthly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch All Montly Reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch All Montly Reviews": {
+      "main": [
+        [
+          {
+            "node": "Calculate Monthly Trends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Monthly Trends": {
+      "main": [
+        [
+          {
+            "node": "Send Monthly Executive Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:Monthly Schedule Trigger": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": {},
+  "triggerCount": 3,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
